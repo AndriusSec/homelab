@@ -5,3 +5,5 @@ letsencrypt/
 mariadb/
 *.key
 *.conf
+
+applications/opencloud-compose/
