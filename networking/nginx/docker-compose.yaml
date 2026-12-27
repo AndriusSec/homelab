@@ -1,0 +1,56 @@
+secrets:
+  DB_ROOT_PWD:
+    file: .secrets/db_root_pwd.txt
+  MYSQL_PWD:
+    file: .secrets/mysql_pwd.txt
+
+networks:
+  frontend:
+  backend:
+    internal: true            # šis tinklas neturi ryšio su internetu
+
+services:
+  app:
+    image: 'jc21/nginx-proxy-manager:2.17.1'
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+      - '127.0.0.1:81:81'     # admin skydelis tik iš paties serverio
+    environment:
+      DB_MYSQL_HOST: "db"
+      DB_MYSQL_PORT: 3306
+      DB_MYSQL_USER: "npm"
+      DB_MYSQL_PASSWORD__FILE: /run/secrets/MYSQL_PWD
+      DB_MYSQL_NAME: "npm"
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+    secrets:
+      - MYSQL_PWD
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - db
+
+  db:
+    image: 'linuxserver/mariadb'   # vietoj „latest“ įrašyk konkrečią versiją
+    restart: unless-stopped
+    environment:
+      FILE__MYSQL_ROOT_PASSWORD: /run/secrets/DB_ROOT_PWD
+      MYSQL_DATABASE: 'npm'
+      MYSQL_USER: 'npm'
+      FILE__MYSQL_PASSWORD: /run/secrets/MYSQL_PWD
+      TZ: 'Australia/Brisbane'
+    volumes:
+      - ./mariadb:/config
+    secrets:
+      - DB_ROOT_PWD
+      - MYSQL_PWD
+    networks:
+      - backend
+    security_opt:
+      - no-new-privileges:true

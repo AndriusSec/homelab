@@ -1,0 +1,7 @@
+.secrets/
+.env
+data/
+letsencrypt/
+mariadb/
+*.key
+*.conf
